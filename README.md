@@ -1,0 +1,57 @@
+# 혈당·식단 기록 (healthCheck)
+
+병원 진료 때 보여 줄 혈당·식사·약 기록을 남기는 개인용 PWA입니다.
+React PWA + Node.js(Fastify) API + PostgreSQL을 오라클 클라우드 무료 서버 한 대에 Docker Compose로 올립니다.
+
+## 문서
+
+| 문서                                                                  | 내용                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------- |
+| [상세 기능 정의서](https://claude.ai/artifact/A91EVB2crse3L1zNKH6Tkf) | 화면별 필드·동작·검증, 알림 규칙, 데이터 모델       |
+| [화면정의서](https://claude.ai/artifact/JHZH9AnLKGSpPhh2iZTfnL)       | 화면 16개의 요소 번호와 설명                        |
+| [개발·인프라 계획](https://claude.ai/artifact/1JK9J4116t7kn1omBgMiop) | 기술 선택, 시스템 구성, 개발 단계(M0~M8), 배포·백업 |
+| Figma                                                                 | 'MVP 화면 v2'와 '신규 화면' 프레임                  |
+
+## 구조
+
+```
+apps/web         React + Vite PWA
+apps/api         Fastify API, Drizzle 스키마·마이그레이션
+packages/shared  화면과 API가 함께 쓰는 상수·규칙(판정 등)
+deploy/          Docker Compose (개발용 DB, 이후 운영 구성)
+```
+
+## 시작하기
+
+필요한 것: Node.js 22 이상, pnpm 10, Docker
+
+```bash
+pnpm install
+pnpm db:up                              # 로컬 PostgreSQL
+cp apps/api/.env.example apps/api/.env
+pnpm --filter @hc/api db:migrate        # 테이블 11개 생성
+pnpm dev                                # 웹 http://localhost:5173, API http://localhost:3000
+```
+
+웹 화면에 '서버 상태: 정상'이 보이면 M0 완료 기준을 만족합니다.
+
+## 자주 쓰는 명령
+
+| 명령                                | 하는 일                                |
+| ----------------------------------- | -------------------------------------- |
+| `pnpm test`                         | 규칙·API 테스트                        |
+| `pnpm typecheck`                    | 타입 검사                              |
+| `pnpm lint` / `pnpm format`         | 린트 / 포맷                            |
+| `pnpm build`                        | 웹·API 빌드                            |
+| `pnpm --filter @hc/api db:generate` | 스키마를 바꾼 뒤 마이그레이션 SQL 생성 |
+
+## 진행 상황
+
+- [x] M0 준비: 모노레포, DB 스키마 11개 테이블, 로컬 DB, CI
+- [ ] M1 인증과 배포 뼈대
+- [ ] M2 기록 입력
+- [ ] M3 홈과 기록 목록
+- [ ] M4 설정·약·진료일
+- [ ] M5 리포트
+- [ ] M6 알림과 PWA
+- [ ] M7 운영 준비

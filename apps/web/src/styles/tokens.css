@@ -1,0 +1,44 @@
+/* Figma 목업(MVP 화면 v2)의 색·글꼴·간격 */
+:root {
+  --color-bg: #f4f6f9;
+  --color-card: #ffffff;
+  --color-line: #e5e8ee;
+  --color-text: #191c22;
+  --color-sub: #6b7280;
+  --color-muted: #a3a9b5;
+  --color-primary: #2f6bff;
+  --color-primary-light: #eaf0ff;
+  --color-high: #e5484d;
+  --color-warn: #d9822b;
+  --color-warn-light: #fdf1e4;
+  --color-ok: #2e9e6a;
+  --color-ok-light: #e6f5ee;
+  --color-fasting: #2f6bff;
+  --color-lunch: #e8853a;
+  --color-dinner: #8b5cf6;
+
+  --font-sans: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

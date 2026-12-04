@@ -1,4 +1,5 @@
 import type {
+  DayPlan,
   GlucoseInput,
   GlucoseSlot,
   Judgement,
@@ -9,6 +10,7 @@ import type {
   MedicationLogInput,
   MedicationSlot,
   MemoInput,
+  Targets,
 } from '@hc/shared';
 import { addDays, localDate } from '@hc/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,10 +66,48 @@ export interface Settings {
   targetPost: number;
   tolerance: number;
   hypoThreshold: number;
+  alarmFastingAt: string;
+  alarmFastingOn: boolean;
+  alarmLunchMenuAt: string;
+  alarmLunchMenuOn: boolean;
+  alarmLunchPostAt: string;
+  alarmLunchPostOn: boolean;
+  alarmDinnerPostOn: boolean;
+  alarmDinnerMedAt: string;
+  alarmDinnerMedOn: boolean;
+}
+
+export interface RecordSet {
+  readings: Reading[];
+  meals: Meal[];
+  medLogs: MedLog[];
+  memos: Memo[];
+}
+
+export interface TodayData extends RecordSet {
+  date: string;
+  plan: DayPlan;
+  targets: Targets;
+}
+
+export function useTodayData() {
+  return useQuery({
+    queryKey: ['today'],
+    queryFn: () => api<TodayData>('/api/today'),
+    refetchInterval: 60_000,
+  });
 }
 
 /** 기록이 바뀌면 다시 불러올 쿼리들 */
-export const RECORD_KEYS = ['glucose', 'meals', 'medlogs', 'memos'] as const;
+export const RECORD_KEYS = [
+  'glucose',
+  'meals',
+  'medlogs',
+  'memos',
+  'today',
+  'records',
+  'report',
+] as const;
 
 export function useInvalidateRecords() {
   const qc = useQueryClient();

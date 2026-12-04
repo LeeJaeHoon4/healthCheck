@@ -116,3 +116,68 @@ export function measuredAtError(at: Date, now: Date = new Date()): string | null
   }
   return null;
 }
+
+// ---------- 설정 (SCR-07) ----------
+const alarmTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]0$/, '알림 시각은 10분 단위예요')
+  .transform((v) => v);
+
+export const SettingsInput = z.object({
+  targetFasting: z.number().int().min(50).max(200),
+  targetPost: z.number().int().min(50).max(300),
+  tolerance: z.number().int().min(0).max(100),
+  hypoThreshold: z.number().int().min(40).max(100),
+  alarmFastingAt: alarmTime,
+  alarmFastingOn: z.boolean(),
+  alarmLunchMenuAt: alarmTime,
+  alarmLunchMenuOn: z.boolean(),
+  alarmLunchPostAt: alarmTime,
+  alarmLunchPostOn: z.boolean(),
+  alarmDinnerPostOn: z.boolean(),
+  alarmDinnerMedAt: alarmTime,
+  alarmDinnerMedOn: z.boolean(),
+});
+export type SettingsInput = z.input<typeof SettingsInput>;
+
+export const PASSWORD_MIN = 8;
+const password = z.string().min(PASSWORD_MIN, `비밀번호는 ${PASSWORD_MIN}자 이상이에요`).max(200);
+
+export const PasswordChangeInput = z.object({
+  current: z.string().min(1, '지금 비밀번호를 입력해 주세요'),
+  next: password,
+});
+
+export const TimezoneInput = z.object({
+  timezone: z.string().refine((tz) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  }, '시간대를 확인해 주세요'),
+});
+
+export const VisitInput = z.object({
+  visitDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜를 확인해 주세요'),
+  memo: z
+    .string()
+    .trim()
+    .max(200)
+    .nullish()
+    .transform((v) => (v ? v : null)),
+});
+export type VisitInput = z.input<typeof VisitInput>;
+
+export const AdminUserInput = z.object({
+  loginId: z
+    .string()
+    .trim()
+    .min(3, '아이디는 3자 이상이에요')
+    .max(30)
+    .regex(/^[a-zA-Z0-9._-]+$/, '아이디는 영문·숫자·._-만 쓸 수 있어요'),
+  password,
+  role: z.enum(['ADMIN', 'USER']).default('USER'),
+});
+export type AdminUserInput = z.input<typeof AdminUserInput>;

@@ -51,6 +51,20 @@ cd ~/app
 docker compose exec api node dist/cli/create-user.js --login-id <아이디> --admin
 ```
 
+## 알림 키 만들기 (한 번만)
+
+푸시 알림에는 VAPID 키 한 쌍이 필요하다. 서버 `~/app`에서:
+
+```bash
+cd ~/app
+docker compose run --rm --no-deps api node dist/cli/vapid-keys.js >> .env
+docker compose up -d api
+```
+
+- `.env`에 `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` 두 줄이 붙는다. **키를 바꾸면 모든 기기의 알림 구독이 끊기므로** `.env`를 백업해 둔다.
+- 키가 없으면 앱은 그대로 돌고 알림만 오지 않는다(`docker compose logs api`에 경고).
+- 확인: 앱 설정 → 알림 → '알림 시험 보내기'.
+
 ## 자주 쓰는 명령 (서버 ~/app)
 
 | 명령                          | 하는 일                                       |

@@ -5,6 +5,19 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().url(),
   SESSION_SECRET: z.string().min(32),
+  // 웹 푸시(VAPID). 없으면 알림 없이 돈다. 만들기: node dist/cli/vapid-keys.js
+  VAPID_PUBLIC_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  VAPID_PRIVATE_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** 푸시 서비스가 연락할 주소 (https:// 또는 mailto:) */
+  VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
+  /** off면 알림 스케줄러를 돌리지 않는다 (API를 여러 대 띄울 때도 켜 둬도 된다: SKIP LOCKED) */
+  NOTIFIER: z.enum(['on', 'off']).default('on'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

@@ -1,0 +1,94 @@
+.page {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 48px) var(--space-5)
+    calc(env(safe-area-inset-bottom) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+}
+
+.icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.title {
+  margin: 18px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.sub {
+  margin: 6px 0 0;
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+
+.steps li > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.steps strong {
+  font-size: 16px;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--color-sub);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.done .num {
+  background: var(--color-ok);
+  color: #fff;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-5);
+  text-align: center;
+}
+
+.footer p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}

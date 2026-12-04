@@ -9,6 +9,15 @@ import { MedicationsPage } from './features/meds/MedicationsPage';
 import { MedsPage } from './features/meds/MedsPage';
 import { MemoPage } from './features/memo/MemoPage';
 import { MorningFlow } from './features/MorningFlow';
+import './features/pwa/install'; // 설치 요청 이벤트를 앱 시작 직후에 잡는다
+import { refreshPush } from './features/pwa/push';
+import { WelcomePage } from './features/pwa/WelcomePage';
+import { RecordsPage } from './features/records/RecordsPage';
+import { ReportPage } from './features/report/ReportPage';
+import { SettingsPage } from './features/settings/SettingsPage';
+import { UsersPage } from './features/settings/UsersPage';
+import { VisitsPage } from './features/settings/VisitsPage';
+import { TabLayout } from './components/layout/TabLayout';
 import { HomePage } from './routes/HomePage';
 import { LoginPage } from './routes/LoginPage';
 import { RequireAuth } from './routes/RequireAuth';
@@ -29,7 +38,18 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      { path: '/', element: <HomePage /> },
+      {
+        element: <TabLayout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/records', element: <RecordsPage /> },
+          { path: '/report', element: <ReportPage /> },
+          { path: '/settings', element: <SettingsPage /> },
+        ],
+      },
+      { path: '/welcome', element: <WelcomePage /> },
+      { path: '/settings/visits', element: <VisitsPage /> },
+      { path: '/settings/users', element: <UsersPage /> },
       { path: '/flow/morning', element: <MorningFlow /> },
       // 입력 (SCR-02·03·04·11)
       {
@@ -119,6 +139,17 @@ createRoot(root).render(
 // 서비스 워커 등록(운영 빌드에서만). 앱 설치와 이후 푸시 알림에 필요하다
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .then(() => refreshPush())
+      .catch(() => {});
   });
+  // 알림을 눌렀는데 창 이동이 안 되는 브라우저: 서비스 워커가 보낸 주소로 이동
+  navigator.serviceWorker.addEventListener(
+    'message',
+    (e: MessageEvent<{ type?: string; url?: string }>) => {
+      if (e.data?.type === 'navigate' && e.data.url)
+        void router.navigate(new URL(e.data.url).pathname + new URL(e.data.url).search);
+    },
+  );
 }

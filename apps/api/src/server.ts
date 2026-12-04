@@ -1,19 +1,40 @@
 import { buildApp } from './app';
 import { createDb } from './db/client';
 import { loadEnv } from './env';
+import { startNotifier } from './jobs/notifier';
+import { webPushSender } from './modules/push/service';
 
 const env = loadEnv();
 const { db, ping, close } = createDb(env.DATABASE_URL);
 
+const vapid =
+  env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY
+    ? {
+        publicKey: env.VAPID_PUBLIC_KEY,
+        privateKey: env.VAPID_PRIVATE_KEY,
+        subject: env.VAPID_SUBJECT,
+      }
+    : null;
+const send = vapid ? webPushSender(vapid) : null;
+
 const app = await buildApp(
-  { db, ping, cookieSecure: env.NODE_ENV === 'production' },
+  {
+    db,
+    ping,
+    cookieSecure: env.NODE_ENV === 'production',
+    push: { publicKey: vapid?.publicKey ?? null, send },
+  },
   {
     logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' },
     trustProxy: true, // Caddy 뒤에서 실행
   },
 );
 
+const stopNotifier = send && env.NOTIFIER === 'on' ? startNotifier(db, send, app.log) : undefined;
+if (!send) app.log.warn('VAPID 키가 없어 푸시 알림을 보내지 않습니다');
+
 const shutdown = async () => {
+  stopNotifier?.();
   await app.close();
   await close();
   process.exit(0);

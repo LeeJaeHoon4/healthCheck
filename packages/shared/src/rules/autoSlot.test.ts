@@ -100,3 +100,18 @@ describe('표시', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
 });
+
+describe('zonedInstant', () => {
+  it('사용자 시간대 시각을 실제 시각으로', async () => {
+    const { zonedInstant } = await import('./time');
+    expect(zonedInstant('2026-12-04', 570, 'Asia/Seoul').toISOString()).toBe(
+      '2026-12-04T00:30:00.000Z',
+    );
+    expect(zonedInstant('2026-07-01', 570, 'America/New_York').toISOString()).toBe(
+      '2026-07-01T13:30:00.000Z',
+    );
+    expect(zonedInstant('2026-12-01', 570, 'America/New_York').toISOString()).toBe(
+      '2026-12-01T14:30:00.000Z',
+    );
+  });
+});

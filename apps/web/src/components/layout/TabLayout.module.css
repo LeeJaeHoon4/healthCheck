@@ -36,3 +36,21 @@
     display: none;
   }
 }
+
+.demo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(env(safe-area-inset-top) + 6px) var(--space-4) 6px;
+  background: #fff6db;
+  color: #8a6100;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+@media print {
+  .demo {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { useMe } from '../../lib/auth';
 import styles from './TabLayout.module.css';
 
 const TABS = [
@@ -14,8 +15,14 @@ const TABS = [
 
 /** 하단 탭 4개(홈·기록·리포트·설정)가 있는 화면 틀 */
 export function TabLayout() {
+  const me = useMe();
   return (
     <>
+      {me.data?.isDemo && (
+        <div className={styles.demo} role="note">
+          체험 계정이에요 · 매일 새벽 4시에 처음 상태로 돌아가요
+        </div>
+      )}
       <Outlet />
       <nav className={styles.bar} aria-label="주요 메뉴">
         {TABS.map((t) => (

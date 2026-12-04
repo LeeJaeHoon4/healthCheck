@@ -4,6 +4,7 @@ import type { Db } from '../../db/client';
 import { pushSubscriptions } from '../../db/schema';
 import { and, eq } from 'drizzle-orm';
 import { parse } from '../../lib/http';
+import { blockDemo, type DemoConfig } from '../demo/service';
 import { type SendFn, sendToUser } from './service';
 
 const SubscriptionBody = z.object({
@@ -17,11 +18,14 @@ export function pushRoutes(
   app: FastifyInstance,
   db: Db,
   push: { publicKey: string | null; send: SendFn | null },
+  demo?: DemoConfig | null,
 ) {
+  // 체험 계정은 아무나 쓰므로 모르는 사람 기기로 알림이 가지 않게 막는다
+  const noDemo = blockDemo(demo, '체험 계정은 알림을 받을 수 없어요');
   app.get('/api/push/public-key', async () => ({ publicKey: push.publicKey }));
 
   /** 같은 기기(endpoint)는 한 행. 다른 계정으로 로그인하면 그 계정으로 옮긴다 */
-  app.post('/api/push/subscriptions', async (req, reply) => {
+  app.post('/api/push/subscriptions', { preHandler: noDemo }, async (req, reply) => {
     const body = parse(SubscriptionBody, req.body, reply);
     if (!body) return;
     await db
@@ -53,7 +57,7 @@ export function pushRoutes(
     return reply.code(204).send();
   });
 
-  app.post('/api/push/test', async (req, reply) => {
+  app.post('/api/push/test', { preHandler: noDemo }, async (req, reply) => {
     if (!push.send) {
       return reply
         .code(503)

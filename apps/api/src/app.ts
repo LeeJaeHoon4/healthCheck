@@ -14,6 +14,7 @@ import { recordRoutes } from './modules/records/routes';
 import { reportRoutes } from './modules/report/routes';
 import { settingsRoutes } from './modules/settings/routes';
 import { authRoutes } from './modules/auth/routes';
+import type { DemoConfig } from './modules/demo/service';
 
 export interface AppDeps {
   db: Db;
@@ -27,6 +28,8 @@ export interface AppDeps {
   push?: { publicKey: string | null; send: SendFn | null };
   /** 알림 스케줄러 상태: 꺼짐(null) 또는 마지막 실행 시각 */
   notifier?: () => { enabled: boolean; lastRunAt: Date | null };
+  /** 체험 계정 (DEMO_LOGIN_ID·DEMO_PASSWORD를 설정했을 때) */
+  demo?: DemoConfig | null;
 }
 
 /** 스케줄러가 이 시간 넘게 돌지 않았으면 멈춘 것으로 본다 */
@@ -62,7 +65,7 @@ export async function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}) {
     return reply.code(ok ? 200 : 503).send({ status: ok ? 'ok' : 'error', db, notifier });
   });
 
-  authRoutes(app, deps.db, cookieOpts, deps.loginRateLimit ?? 10);
+  authRoutes(app, deps.db, cookieOpts, deps.loginRateLimit ?? 10, deps.demo);
 
   // 로그인한 사용자만. 모든 조회·수정은 세션의 user_id로만 한다
   await app.register(async (scope) => {
@@ -73,9 +76,9 @@ export async function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}) {
     memoRoutes(scope, deps.db);
     settingsRoutes(scope, deps.db);
     recordRoutes(scope, deps.db);
-    accountRoutes(scope, deps.db);
+    accountRoutes(scope, deps.db, deps.demo);
     reportRoutes(scope, deps.db);
-    pushRoutes(scope, deps.db, deps.push ?? { publicKey: null, send: null });
+    pushRoutes(scope, deps.db, deps.push ?? { publicKey: null, send: null }, deps.demo);
   });
 
   return app;

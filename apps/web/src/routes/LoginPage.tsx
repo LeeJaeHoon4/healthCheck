@@ -1,8 +1,9 @@
+import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
-import { ApiError } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 import { useLogin, useMe } from '../lib/auth';
 import styles from './LoginPage.module.css';
 
@@ -14,6 +15,12 @@ export function LoginPage() {
   const location = useLocation();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const demo = useQuery({
+    queryKey: ['demo'],
+    queryFn: () => api<{ enabled: boolean; loginId?: string; password?: string }>('/api/demo'),
+    staleTime: Infinity,
+    retry: false,
+  });
 
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   if (me.data) return <Navigate to={from} replace />;
@@ -74,6 +81,22 @@ export function LoginPage() {
           <Button type="submit" disabled={!loginId.trim() || !password || login.isPending}>
             {login.isPending ? '확인 중…' : '로그인'}
           </Button>
+          {demo.data?.enabled && (
+            <Button
+              type="button"
+              variant="secondary"
+              className={styles.demo}
+              disabled={login.isPending}
+              onClick={() =>
+                login.mutate(
+                  { loginId: demo.data.loginId!, password: demo.data.password! },
+                  { onSuccess: () => navigate('/', { replace: true }) },
+                )
+              }
+            >
+              체험 계정으로 둘러보기
+            </Button>
+          )}
         </div>
       </form>
     </main>

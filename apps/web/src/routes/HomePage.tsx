@@ -9,6 +9,7 @@ import { InstallPopup } from '../features/pwa/InstallPopup';
 import { welcomeSeen } from '../features/pwa/WelcomePage';
 import { groupMedLogs, type RecordRowData, toRows } from '../features/records/rows';
 import { hm } from '../lib/datetime';
+import { useMe } from '../lib/auth';
 import { type TodayData, useTodayData } from '../lib/records';
 import styles from './HomePage.module.css';
 
@@ -86,6 +87,7 @@ function planSub(p: PlanItem): string | undefined {
 /** SCR-01 홈: 다음 할 일, 오늘 기록 N / 8, 타임라인 */
 export function HomePage() {
   const today = useTodayData();
+  const isDemo = useMe().data?.isDemo === true;
   const [adding, setAdding] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -133,7 +135,7 @@ export function HomePage() {
   const next = d?.plan.next;
 
   // 처음 로그인한 뒤 한 번: 설치·알림 안내 (SCR-09)
-  if (!welcomeSeen()) return <Navigate to="/welcome" replace />;
+  if (!isDemo && !welcomeSeen()) return <Navigate to="/welcome" replace />;
 
   return (
     <main className={page.page}>
@@ -220,7 +222,7 @@ export function HomePage() {
         + 기록
       </button>
       {adding && <AddSheet onClose={() => setAdding(false)} />}
-      <InstallPopup />
+      {!isDemo && <InstallPopup />}
     </main>
   );
 }

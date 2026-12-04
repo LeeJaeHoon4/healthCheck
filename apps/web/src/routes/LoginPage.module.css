@@ -56,3 +56,7 @@
   margin-top: auto;
   padding-top: var(--space-5);
 }
+
+.demo {
+  margin-top: var(--space-2);
+}

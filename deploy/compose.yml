@@ -38,6 +38,9 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: https://${DOMAIN}
+      # 체험 계정. 둘 다 있으면 로그인 화면에 '체험 계정으로 둘러보기'가 생기고 매일 04시에 초기화
+      DEMO_LOGIN_ID: ${DEMO_LOGIN_ID:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

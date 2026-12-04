@@ -75,7 +75,9 @@ export function SettingsPage() {
   const s = settings.data;
   const set = (patch: Partial<Settings>) => s && save.mutate({ ...s, ...patch });
   const lastVisit = visits.data?.[0]?.visitDate;
-  const alarmNotice = !push.standalone || push.permission !== 'granted' || !push.subscribed;
+  const isDemo = me.data?.isDemo === true;
+  const alarmNotice =
+    !isDemo && (!push.standalone || push.permission !== 'granted' || !push.subscribed);
 
   return (
     <main className={page.page}>
@@ -135,17 +137,23 @@ export function SettingsPage() {
           <Group
             title="알림"
             extra={
-              alarmNotice && (
+              isDemo ? (
                 <div className={styles.notice}>
-                  <span>
-                    {!push.standalone
-                      ? '알림을 받으려면 홈 화면에 앱을 설치해야 해요.'
-                      : push.permission === 'denied'
-                        ? '알림이 꺼져 있어요. 휴대폰 설정에서 이 앱의 알림을 켜 주세요.'
-                        : '아직 알림을 허용하지 않았어요.'}
-                  </span>
-                  <Link to="/welcome">설정 방법</Link>
+                  <span>체험 계정은 알림을 받을 수 없어요. 시각 설정은 바꿔 볼 수 있어요.</span>
                 </div>
+              ) : (
+                alarmNotice && (
+                  <div className={styles.notice}>
+                    <span>
+                      {!push.standalone
+                        ? '알림을 받으려면 홈 화면에 앱을 설치해야 해요.'
+                        : push.permission === 'denied'
+                          ? '알림이 꺼져 있어요. 휴대폰 설정에서 이 앱의 알림을 켜 주세요.'
+                          : '아직 알림을 허용하지 않았어요.'}
+                    </span>
+                    <Link to="/welcome">설정 방법</Link>
+                  </div>
+                )
               )
             }
           >
@@ -254,6 +262,7 @@ export function SettingsPage() {
           <select
             className={styles.select}
             value={me.data?.timezone ?? 'Asia/Seoul'}
+            disabled={isDemo}
             onChange={(e) => tz.mutate(e.target.value)}
           >
             {TIMEZONES.some(([v]) => v === me.data?.timezone) || !me.data ? null : (
@@ -266,11 +275,13 @@ export function SettingsPage() {
             ))}
           </select>
         </Row>
-        <div className={styles.row}>
-          <button type="button" className={styles.plain} onClick={() => setPwOpen(true)}>
-            비밀번호 변경
-          </button>
-        </div>
+        {!isDemo && (
+          <div className={styles.row}>
+            <button type="button" className={styles.plain} onClick={() => setPwOpen(true)}>
+              비밀번호 변경
+            </button>
+          </div>
+        )}
         {me.data?.role === 'ADMIN' && <LinkRow to="/settings/users" label="사용자 관리" />}
         <div className={styles.row}>
           <button

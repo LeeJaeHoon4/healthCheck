@@ -65,6 +65,22 @@ docker compose up -d api
 - 키가 없으면 앱은 그대로 돌고 알림만 오지 않는다(`docker compose logs api`에 경고).
 - 확인: 앱 설정 → 알림 → '알림 시험 보내기'.
 
+## 체험 계정 (선택)
+
+남에게 보여 줄 때 쓰는 계정. 2주치 예시 기록이 들어 있고, 방문자가 입력·수정해 봐도 **매일 04시(서울)에 처음 상태로 돌아간다**.
+비밀번호·시간대 변경과 알림 받기는 막혀 있고, 일반 사용자 권한이라 다른 사람의 기록은 볼 수 없다.
+
+```bash
+cd ~/app
+echo "DEMO_LOGIN_ID=demo" >> .env
+echo "DEMO_PASSWORD=$(openssl rand -hex 8)" >> .env
+docker compose up -d api        # 켜지면서 체험 계정을 만든다
+```
+
+- 로그인 화면에 **'체험 계정으로 둘러보기'** 버튼이 생긴다(누르면 바로 들어감).
+- 지금 바로 초기화: `docker compose exec api node dist/cli/demo-reset.js`
+- 끄기: `.env`에서 두 줄을 지우고 `docker compose up -d api` → 버튼이 사라진다. 계정은 설정 → 사용자 관리에서 끈다.
+
 ## 운영 준비 (M7, 한 번만)
 
 ### 1. 보안 기본 설정과 백업 타이머

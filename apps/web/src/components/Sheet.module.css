@@ -1,0 +1,39 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(17 20 28 / 40%);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 430px;
+  padding: 10px var(--space-5) calc(env(safe-area-inset-bottom) + var(--space-5));
+  border-radius: 20px 20px 0 0;
+  background: var(--color-card);
+  animation: up 180ms ease-out;
+}
+
+.handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@keyframes up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

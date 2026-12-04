@@ -3,6 +3,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** 응답 본문 전체 (예: 중복일 때 existingId) */
+    readonly data: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -22,6 +24,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       res.status,
       data.code ?? 'UNKNOWN',
       data.message ?? '잠시 후 다시 시도해 주세요',
+      data,
     );
   }
   return data as T;

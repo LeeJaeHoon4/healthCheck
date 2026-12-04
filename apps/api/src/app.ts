@@ -2,7 +2,12 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Db } from './db/client';
-import { registerAuth } from './modules/auth/plugin';
+import { registerAuth, requireAuth } from './modules/auth/plugin';
+import { glucoseRoutes } from './modules/glucose/routes';
+import { mealRoutes } from './modules/meals/routes';
+import { medicationRoutes } from './modules/medications/routes';
+import { memoRoutes } from './modules/memos/routes';
+import { settingsRoutes } from './modules/settings/routes';
 import { authRoutes } from './modules/auth/routes';
 
 export interface AppDeps {
@@ -34,6 +39,16 @@ export async function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}) {
   });
 
   authRoutes(app, deps.db, cookieOpts, deps.loginRateLimit ?? 10);
+
+  // 로그인한 사용자만. 모든 조회·수정은 세션의 user_id로만 한다
+  await app.register(async (scope) => {
+    scope.addHook('preHandler', requireAuth);
+    glucoseRoutes(scope, deps.db);
+    mealRoutes(scope, deps.db);
+    medicationRoutes(scope, deps.db);
+    memoRoutes(scope, deps.db);
+    settingsRoutes(scope, deps.db);
+  });
 
   return app;
 }

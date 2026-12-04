@@ -1,0 +1,58 @@
+.page {
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 72px) var(--space-5)
+    calc(env(safe-area-inset-bottom) + var(--space-5));
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: calc(100dvh - 72px - var(--space-5) * 2);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.sub {
+  margin: 0;
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+.note,
+.error {
+  margin: 0;
+  font-size: 13px;
+}
+
+.note {
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-high);
+  font-weight: 500;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: var(--space-5);
+}

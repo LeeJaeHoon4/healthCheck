@@ -1,0 +1,83 @@
+# 운영 서버(~/app)에서 실행. 이미지는 GitHub Actions가 빌드해서 보내 준다.
+# 필요한 값은 같은 폴더의 .env: DOMAIN, POSTGRES_PASSWORD, SESSION_SECRET, IMAGE_TAG
+# 메모리 1 GB 서버(E2.1.Micro) 기준으로 각 컨테이너의 메모리를 제한한다.
+name: health
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  web:
+    image: hc-web:${IMAGE_TAG:?IMAGE_TAG가 없습니다}
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN이 없습니다}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    mem_limit: 96m
+    logging: *logging
+
+  api:
+    image: hc-api:${IMAGE_TAG:?IMAGE_TAG가 없습니다}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://hc:${POSTGRES_PASSWORD:?}@db:5432/hc
+      SESSION_SECRET: ${SESSION_SECRET:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 256m
+    logging: *logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: hc
+    # 작은 서버용 설정. 기록 데이터가 작아서 이 정도로 충분하다
+    command: >
+      postgres
+      -c shared_buffers=64MB
+      -c effective_cache_size=192MB
+      -c work_mem=2MB
+      -c maintenance_work_mem=32MB
+      -c max_connections=20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hc -d hc']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    mem_limit: 320m
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:

@@ -110,7 +110,8 @@
 
 .legend {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   color: var(--color-sub);
@@ -122,6 +123,27 @@
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.legendButton {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.legendButton.off {
+  color: var(--color-muted);
+  text-decoration: line-through;
 }
 
 .legend span {

@@ -48,8 +48,8 @@ pnpm dev                                # 웹 http://localhost:5173, API http://
 ## 진행 상황
 
 - [x] M0 준비: 모노레포, DB 스키마 11개 테이블, 로컬 DB, CI
-- [ ] M1 인증과 배포 뼈대
-- [ ] M2 기록 입력
+- [x] M1 인증과 배포 뼈대: 로그인·세션, create-user, Docker Compose 배포(ljh-health.duckdns.org)
+- [x] M2 기록 입력: 혈당·식사·약·메모 입력·수정·삭제·되돌리기, 09:30 흐름, 약 목록
 - [ ] M3 홈과 기록 목록
 - [ ] M4 설정·약·진료일
 - [ ] M5 리포트

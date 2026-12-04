@@ -1,0 +1,132 @@
+.page {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 52px;
+  margin: 0 calc(var(--space-2) * -1);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.empty {
+  margin: 24px 0;
+  color: var(--color-sub);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 14px var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-sub);
+  font-size: 13px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-sub);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.toggles {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.toggle {
+  flex: 1;
+  height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-sub);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.sheetButtons {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.remove {
+  flex: 0 0 88px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #fdecec;
+  color: var(--color-high);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}

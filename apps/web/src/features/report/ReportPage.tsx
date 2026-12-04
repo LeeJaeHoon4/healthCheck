@@ -15,7 +15,7 @@ import page from '../../components/layout/page.module.css';
 import { Sheet } from '../../components/Sheet';
 import { api } from '../../lib/api';
 import { useToday } from '../../lib/records';
-import { DistChart, Legend, SLOT_COLOR, TrendChart } from './charts';
+import { DistChart, Legend, SLOT_COLOR, TrendChart, useVisibleSlots } from './charts';
 import styles from './Report.module.css';
 
 type Preset = 'sinceVisit' | '14' | '30' | '90' | 'custom';
@@ -71,6 +71,7 @@ export function ReportPage() {
   const { today } = useToday();
   const [choice, setChoice] = useState<RangeChoice>(loadChoice);
   const [picking, setPicking] = useState(false);
+  const trend = useVisibleSlots();
   const last = useQuery({
     queryKey: ['report', 'last-visit'],
     queryFn: () => api<{ lastVisit: string | null }>('/api/report/last-visit'),
@@ -170,8 +171,8 @@ export function ReportPage() {
 
           <section className={styles.section}>
             <h2>기간 추이</h2>
-            <Legend />
-            <TrendChart series={r.series} targets={t} />
+            <Legend visible={trend.visible} onToggle={trend.toggle} />
+            <TrendChart series={r.series} targets={t} visible={trend.visible} />
           </section>
 
           <section className={styles.section}>

@@ -141,8 +141,35 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
-      .then(() => refreshPush())
+      .then((reg) => {
+        void refreshPush();
+        // 앱으로 돌아올 때마다 새 버전이 배포됐는지 확인
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') void reg.update().catch(() => {});
+        });
+      })
       .catch(() => {});
+  });
+
+  // 새 버전 서비스 워커가 자리를 잡으면 새 화면으로 다시 연다.
+  // 예전 화면이 새 서버와 어긋나지 않게(배포 직후 예전 버튼이 남는 문제). 입력 중이면 입력 화면을 벗어날 때까지 기다린다
+  let hasController = !!navigator.serviceWorker.controller;
+  const isForm = (path: string) => /^\/(new|edit|welcome)\b/.test(path);
+  let pendingReload = false;
+  const reload = () => {
+    if (isForm(router.state.location.pathname)) {
+      pendingReload = true;
+      return;
+    }
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // 처음 설치되어 이 화면을 맡게 된 것이면 다시 열 필요 없음. 그 뒤의 교체(새 버전)만
+    if (hasController) reload();
+    hasController = true;
+  });
+  router.subscribe((state) => {
+    if (pendingReload && !isForm(state.location.pathname)) window.location.reload();
   });
   // 알림을 눌렀는데 창 이동이 안 되는 브라우저: 서비스 워커가 보낸 주소로 이동
   navigator.serviceWorker.addEventListener(

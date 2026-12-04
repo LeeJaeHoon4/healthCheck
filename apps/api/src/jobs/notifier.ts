@@ -202,6 +202,9 @@ export async function sendDue(db: Db, send: SendFn, now: Date, log?: Logger) {
   return summary;
 }
 
+/** 마지막으로 스케줄러가 한 바퀴 돈 시각 (/healthz에서 멈춤 감지) */
+export const notifierHeartbeat = { lastRunAt: null as Date | null };
+
 export function startNotifier(db: Db, send: SendFn, log: Logger, intervalMs = 60_000) {
   let running = false;
   const tick = async () => {
@@ -212,6 +215,7 @@ export function startNotifier(db: Db, send: SendFn, log: Logger, intervalMs = 60
       await scheduleFixed(db, now);
       const r = await sendDue(db, send, now, log);
       if (r.sent || r.failed) log.info(r, '알림 발송');
+      notifierHeartbeat.lastRunAt = new Date();
     } catch (err) {
       log.error({ err }, '알림 스케줄러 오류');
     } finally {

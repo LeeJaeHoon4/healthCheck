@@ -6,6 +6,8 @@ export interface Me {
   loginId: string;
   role: 'ADMIN' | 'USER';
   timezone: string;
+  /** 체험 계정 (비밀번호·알림 변경 불가, 매일 초기화) */
+  isDemo?: boolean;
 }
 
 const ME_KEY = ['me'] as const;

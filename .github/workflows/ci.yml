@@ -81,6 +81,6 @@ jobs:
       - name: 서버로 보내고 배포
         run: |
           SSH_OPTS="-i $HOME/.ssh/deploy -o BatchMode=yes"
-          scp $SSH_OPTS images.tar.gz deploy/compose.yml deploy/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:app/"
+          scp $SSH_OPTS images.tar.gz deploy/compose.yml deploy/*.sh "$DEPLOY_USER@$DEPLOY_HOST:app/"
           ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd ~/app && chmod +x deploy.sh && gunzip -c images.tar.gz | docker load && rm images.tar.gz && ./deploy.sh $IMAGE_TAG"
+            "cd ~/app && chmod +x *.sh && gunzip -c images.tar.gz | docker load && rm images.tar.gz && ./deploy.sh $IMAGE_TAG"

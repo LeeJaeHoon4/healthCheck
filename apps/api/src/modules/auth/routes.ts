@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Db } from '../../db/client';
 import { type CookieOptions, requireAuth, SESSION_COOKIE, sessionCookie } from './plugin';
+import { type DemoConfig } from '../demo/service';
 import { login, logout } from './service';
 
 const LoginBody = z.object({
@@ -14,7 +15,18 @@ export function authRoutes(
   db: Db,
   cookie: CookieOptions,
   loginRateLimit: number,
+  demo?: DemoConfig | null,
 ) {
+  const withDemo = <T extends { loginId: string }>(u: T) => ({
+    ...u,
+    isDemo: !!demo && u.loginId === demo.loginId,
+  });
+
+  /** 로그인 화면의 '체험 계정으로 둘러보기' (설정했을 때만) */
+  app.get('/api/demo', async () =>
+    demo ? { enabled: true, loginId: demo.loginId, password: demo.password } : { enabled: false },
+  );
+
   app.post(
     '/api/auth/login',
     { config: { rateLimit: { max: loginRateLimit, timeWindow: '1 minute' } } },
@@ -39,7 +51,7 @@ export function authRoutes(
           .send({ code: 'INVALID_CREDENTIALS', message: '아이디 또는 비밀번호가 맞지 않아요' });
       }
       reply.setCookie(SESSION_COOKIE, result.token, sessionCookie(cookie, result.expiresAt));
-      return { user: result.user };
+      return { user: withDemo(result.user) };
     },
   );
 
@@ -50,5 +62,7 @@ export function authRoutes(
     return reply.code(204).send();
   });
 
-  app.get('/api/me', { preHandler: requireAuth }, async (req) => ({ user: req.user }));
+  app.get('/api/me', { preHandler: requireAuth }, async (req) => ({
+    user: withDemo(req.user!),
+  }));
 }

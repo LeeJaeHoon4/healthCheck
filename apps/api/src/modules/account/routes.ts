@@ -8,6 +8,7 @@ import { conflict, IdParams, isUniqueViolation, notFound, parse } from '../../li
 import { hashPassword, hashToken, verifyPassword } from '../auth/crypto';
 import { SESSION_COOKIE } from '../auth/plugin';
 import { createUser } from '../auth/service';
+import { blockDemo, type DemoConfig } from '../demo/service';
 
 async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
   if (req.user?.role !== 'ADMIN') {
@@ -17,9 +18,10 @@ async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
 
 const ActiveBody = z.object({ active: z.boolean() });
 
-export function accountRoutes(app: FastifyInstance, db: Db) {
+export function accountRoutes(app: FastifyInstance, db: Db, demo?: DemoConfig | null) {
+  const noDemo = blockDemo(demo, '체험 계정에서는 바꿀 수 없어요');
   // ---------- 내 계정 (SCR-07 계정) ----------
-  app.patch('/api/me', async (req, reply) => {
+  app.patch('/api/me', { preHandler: noDemo }, async (req, reply) => {
     const body = parse(TimezoneInput, req.body, reply);
     if (!body) return;
     await db.update(users).set({ timezone: body.timezone }).where(eq(users.id, req.user!.id));
@@ -27,7 +29,7 @@ export function accountRoutes(app: FastifyInstance, db: Db) {
   });
 
   /** 비밀번호 변경. 다른 기기의 로그인은 모두 끊는다 */
-  app.post('/api/me/password', async (req, reply) => {
+  app.post('/api/me/password', { preHandler: noDemo }, async (req, reply) => {
     const body = parse(PasswordChangeInput, req.body, reply);
     if (!body) return;
     const [u] = await db.select().from(users).where(eq(users.id, req.user!.id));

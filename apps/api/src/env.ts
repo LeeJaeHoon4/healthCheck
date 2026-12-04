@@ -18,15 +18,9 @@ const EnvSchema = z.object({
   VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
   /** off면 알림 스케줄러를 돌리지 않는다 (API를 여러 대 띄울 때도 켜 둬도 된다: SKIP LOCKED) */
   NOTIFIER: z.enum(['on', 'off']).default('on'),
-  /** 체험 계정. 둘 다 있으면 계정을 만들고 매일 04시(서울)에 예시 기록으로 되돌린다 */
-  DEMO_LOGIN_ID: z
-    .string()
-    .optional()
-    .transform((v) => v || undefined),
-  DEMO_PASSWORD: z
-    .string()
-    .optional()
-    .transform((v) => v || undefined),
+  /** on이면 체험 계정을 만들고 로그인 화면에 '데모 체험해보기'를 보인다. 매일 04시(서울)에 예시 기록으로 되돌림 */
+  DEMO: z.enum(['on', 'off', '']).default('off'),
+  DEMO_LOGIN_ID: z.string().min(1).default('demo'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

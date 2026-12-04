@@ -13,7 +13,7 @@ import { createUser } from '../src/modules/auth/service';
 import { resetDemo } from '../src/modules/demo/service';
 import { url } from './helpers';
 
-const demo = { loginId: 'demo', password: 'demo-pass-1234' };
+const demo = { loginId: 'demo' };
 
 describe.skipIf(!url)('체험 계정', () => {
   const { db, ping, close } = createDb(url ?? '');
@@ -35,6 +35,12 @@ describe.skipIf(!url)('체험 계정', () => {
     await close();
   });
 
+  /** '데모 체험해보기' 버튼 */
+  const demoLogin = async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/auth/demo' });
+    const c = res.cookies.find((x) => x.name === 'hc_session');
+    return { res, cookie: `hc_session=${c?.value}` };
+  };
   const login = async (loginId: string, password: string) => {
     const res = await app.inject({
       method: 'POST',
@@ -55,9 +61,10 @@ describe.skipIf(!url)('체험 계정', () => {
   it('로그인 화면용 정보를 주고, 2주치 예시 기록이 들어 있다', async () => {
     await resetDemo(db, demo);
     const info = (await app.inject({ method: 'GET', url: '/api/demo' })).json();
-    expect(info).toEqual({ enabled: true, loginId: 'demo', password: 'demo-pass-1234' });
+    expect(info).toEqual({ enabled: true });
 
-    const { res, cookie } = await login('demo', 'demo-pass-1234');
+    const { res, cookie } = await demoLogin();
+    expect(res.statusCode).toBe(200);
     expect(res.json().user.isDemo).toBe(true);
     const today = (await call(cookie, 'GET', '/api/today')).json();
     const from = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(
@@ -76,11 +83,13 @@ describe.skipIf(!url)('체험 계정', () => {
 
   it('비밀번호·시간대 변경과 알림 구독은 막는다', async () => {
     await resetDemo(db, demo);
-    const { cookie } = await login('demo', 'demo-pass-1234');
+    const { cookie } = await demoLogin();
+    // 비밀번호로는 들어올 수 없다
+    expect((await login('demo', 'demo')).res.statusCode).toBe(401);
     expect(
       (
         await call(cookie, 'POST', '/api/me/password', {
-          current: 'demo-pass-1234',
+          current: 'x',
           next: 'hacked-1234',
         })
       ).statusCode,
@@ -116,7 +125,7 @@ describe.skipIf(!url)('체험 계정', () => {
     expect((await call(owner, 'GET', '/api/me')).json().user.isDemo).toBe(false);
 
     await resetDemo(db, demo);
-    const { cookie } = await login('demo', 'demo-pass-1234');
+    const { cookie } = await demoLogin();
     await call(cookie, 'POST', '/api/memos', {
       content: '방문자 메모',
       writtenAt: new Date(Date.now() - 60000).toISOString(),
@@ -126,5 +135,14 @@ describe.skipIf(!url)('체험 계정', () => {
     expect(memos.some((m: { content: string }) => m.content === '방문자 메모')).toBe(false);
     const mine = (await call(owner, 'GET', '/api/today')).json().memos;
     expect(mine.map((m: { content: string }) => m.content)).toEqual(['내 메모']);
+  });
+
+  it('체험 계정이 꺼져 있으면 버튼 API는 404', async () => {
+    const off = await buildApp({ db, ping, cookieSecure: false });
+    expect((await off.inject({ method: 'GET', url: '/api/demo' })).json()).toEqual({
+      enabled: false,
+    });
+    expect((await off.inject({ method: 'POST', url: '/api/auth/demo' })).statusCode).toBe(404);
+    await off.close();
   });
 });

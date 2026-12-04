@@ -3,7 +3,9 @@ import { z } from 'zod';
 import type { Db } from '../../db/client';
 import { type CookieOptions, requireAuth, SESSION_COOKIE, sessionCookie } from './plugin';
 import { type DemoConfig } from '../demo/service';
-import { login, logout } from './service';
+import { eq } from 'drizzle-orm';
+import { users } from '../../db/schema';
+import { login, logout, startSession, toAuthUser } from './service';
 
 const LoginBody = z.object({
   loginId: z.string().trim().min(1).max(50),
@@ -22,9 +24,26 @@ export function authRoutes(
     isDemo: !!demo && u.loginId === demo.loginId,
   });
 
-  /** 로그인 화면의 '체험 계정으로 둘러보기' (설정했을 때만) */
-  app.get('/api/demo', async () =>
-    demo ? { enabled: true, loginId: demo.loginId, password: demo.password } : { enabled: false },
+  /** 로그인 화면에 '데모 체험해보기' 버튼을 보일지 */
+  app.get('/api/demo', async () => ({ enabled: !!demo }));
+
+  /** '데모 체험해보기': 비밀번호 없이 체험 계정으로 로그인 (세션 1일) */
+  app.post(
+    '/api/auth/demo',
+    { config: { rateLimit: { max: loginRateLimit, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      if (!demo) return reply.code(404).send({ code: 'NOT_FOUND', message: '체험 계정이 없어요' });
+      const [u] = await db.select().from(users).where(eq(users.loginId, demo.loginId));
+      if (!u || !u.active) {
+        return reply.code(503).send({
+          code: 'DEMO_NOT_READY',
+          message: '체험 계정을 준비 중이에요. 잠시 뒤 다시 눌러 주세요',
+        });
+      }
+      const s = await startSession(db, u, req.headers['user-agent'], new Date(), 1);
+      reply.setCookie(SESSION_COOKIE, s.token, sessionCookie(cookie, s.expiresAt));
+      return { user: withDemo(toAuthUser(u)) };
+    },
   );
 
   app.post(

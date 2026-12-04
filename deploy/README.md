@@ -72,14 +72,13 @@ docker compose up -d api
 
 ```bash
 cd ~/app
-echo "DEMO_LOGIN_ID=demo" >> .env
-echo "DEMO_PASSWORD=$(openssl rand -hex 8)" >> .env
-docker compose up -d api        # 켜지면서 체험 계정을 만든다
+echo "DEMO=on" >> .env
+docker compose up -d api        # 켜지면서 체험 계정(demo)을 만든다
 ```
 
-- 로그인 화면에 **'체험 계정으로 둘러보기'** 버튼이 생긴다(누르면 바로 들어감).
+- 로그인 화면에 **'데모 체험해보기'** 버튼이 생긴다. 누르면 비밀번호 없이 바로 들어간다(세션 1일). 체험 계정은 비밀번호로는 로그인할 수 없다.
 - 지금 바로 초기화: `docker compose exec api node dist/cli/demo-reset.js`
-- 끄기: `.env`에서 두 줄을 지우고 `docker compose up -d api` → 버튼이 사라진다. 계정은 설정 → 사용자 관리에서 끈다.
+- 끄기: `.env`의 `DEMO=on`을 지우고 `docker compose up -d api` → 버튼이 사라진다.
 
 ## 운영 준비 (M7, 한 번만)
 

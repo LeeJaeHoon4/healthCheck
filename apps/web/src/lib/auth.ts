@@ -38,6 +38,15 @@ export function useLogin() {
   });
 }
 
+/** '데모 체험해보기': 비밀번호 없이 체험 계정으로 로그인 */
+export function useDemoLogin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<{ user: Me }>('/api/auth/demo', { method: 'POST' }),
+    onSuccess: ({ user }) => qc.setQueryData(ME_KEY, user),
+  });
+}
+
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({

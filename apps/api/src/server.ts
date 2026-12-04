@@ -17,10 +17,7 @@ const vapid =
       }
     : null;
 const send = vapid ? webPushSender(vapid) : null;
-const demo =
-  env.DEMO_LOGIN_ID && env.DEMO_PASSWORD
-    ? { loginId: env.DEMO_LOGIN_ID, password: env.DEMO_PASSWORD }
-    : null;
+const demo = env.DEMO === 'on' ? { loginId: env.DEMO_LOGIN_ID } : null;
 
 const app = await buildApp(
   {

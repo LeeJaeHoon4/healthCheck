@@ -1,0 +1,21 @@
+.page {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 72px) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.sub {
+  margin: 0 0 var(--space-4);
+  color: var(--color-sub);
+  font-size: 15px;
+  line-height: 1.5;
+}

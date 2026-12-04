@@ -3,12 +3,12 @@ import { createDb } from './db/client';
 import { loadEnv } from './env';
 
 const env = loadEnv();
-const { ping, close } = createDb(env.DATABASE_URL);
+const { db, ping, close } = createDb(env.DATABASE_URL);
 
-const app = buildApp(
-  { ping },
+const app = await buildApp(
+  { db, ping, cookieSecure: env.NODE_ENV === 'production' },
   {
-    logger: env.NODE_ENV === 'production' ? true : { level: 'info' },
+    logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' },
     trustProxy: true, // Caddy 뒤에서 실행
   },
 );

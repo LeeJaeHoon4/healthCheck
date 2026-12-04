@@ -25,9 +25,9 @@ jobs:
     env:
       DATABASE_URL: postgres://hc:hc@localhost:5432/hc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
@@ -40,3 +40,47 @@ jobs:
       - name: 마이그레이션이 빈 DB에 적용되는지 확인
         run: node dist/db/migrate.js
         working-directory: apps/api
+
+  # PR에서는 이미지가 빌드되는지만 확인한다
+  images:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -f apps/api/Dockerfile -t hc-api:pr .
+      - run: docker build -f apps/web/Dockerfile -t hc-web:pr .
+
+  # main에 푸시되고 검사가 통과하면 서버에 배포한다.
+  # 필요한 Secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (deploy/README.md 참고)
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 이미지 빌드 (linux/amd64)
+        run: |
+          docker build -f apps/api/Dockerfile -t "hc-api:$IMAGE_TAG" .
+          docker build -f apps/web/Dockerfile -t "hc-web:$IMAGE_TAG" .
+          docker save "hc-api:$IMAGE_TAG" "hc-web:$IMAGE_TAG" | gzip > images.tar.gz
+          ls -lh images.tar.gz
+
+      - name: SSH 준비
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: 서버로 보내고 배포
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/deploy -o BatchMode=yes"
+          scp $SSH_OPTS images.tar.gz deploy/compose.yml deploy/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:app/"
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd ~/app && chmod +x deploy.sh && gunzip -c images.tar.gz | docker load && rm images.tar.gz && ./deploy.sh $IMAGE_TAG"

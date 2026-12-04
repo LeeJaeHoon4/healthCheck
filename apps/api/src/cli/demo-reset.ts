@@ -7,11 +7,11 @@ import { loadEnv } from '../env';
 import { resetDemo } from '../modules/demo/service';
 
 const env = loadEnv();
-if (!env.DEMO_LOGIN_ID || !env.DEMO_PASSWORD) {
-  console.error('.env에 DEMO_LOGIN_ID와 DEMO_PASSWORD를 넣어 주세요');
+if (env.DEMO !== 'on') {
+  console.error('.env에 DEMO=on을 넣어 주세요');
   process.exit(1);
 }
 const { db, close } = createDb(env.DATABASE_URL);
-await resetDemo(db, { loginId: env.DEMO_LOGIN_ID, password: env.DEMO_PASSWORD });
+await resetDemo(db, { loginId: env.DEMO_LOGIN_ID });
 await close();
 console.log(`체험 계정 ${env.DEMO_LOGIN_ID}을(를) 처음 상태로 되돌렸습니다`);

@@ -85,17 +85,33 @@ export async function login(
     .set({ failedLoginCount: 0, lockedUntil: null })
     .where(eq(users.id, user.id));
 
+  return {
+    ok: true,
+    ...(await startSession(db, user, input.userAgent, now)),
+    user: toAuthUser(user),
+  };
+}
+
+/** 세션을 만든다. 쿠키에 줄 토큰 원문은 여기서만 나오고 DB에는 해시만 남는다 */
+export async function startSession(
+  db: Db,
+  user: { id: number },
+  userAgent: string | undefined,
+  now = new Date(),
+  days = SESSION_DAYS,
+) {
   const token = newSessionToken();
-  const expiresAt = new Date(now.getTime() + SESSION_DAYS * DAY_MS);
+  const expiresAt = new Date(now.getTime() + days * DAY_MS);
   await db.insert(sessions).values({
     userId: user.id,
     tokenHash: hashToken(token),
     expiresAt,
-    userAgent: input.userAgent?.slice(0, 300),
+    userAgent: userAgent?.slice(0, 300),
   });
-
-  return { ok: true, token, expiresAt, user: toAuthUser(user) };
+  return { token, expiresAt };
 }
+
+export { toAuthUser };
 
 export async function logout(db: Db, token: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));

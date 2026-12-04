@@ -3,7 +3,7 @@
  * 실제 사용자 기록과는 user_id로 완전히 나뉘어 있다.
  */
 import { addDays, localDate, localMinutes, zonedInstant } from '@hc/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Db } from '../../db/client';
 import {
@@ -18,11 +18,13 @@ import {
   users,
   visits,
 } from '../../db/schema';
+import { randomBytes } from 'node:crypto';
+import { lt } from 'drizzle-orm';
 import { hashPassword } from '../auth/crypto';
+import { sessions } from '../../db/schema';
 
 export interface DemoConfig {
   loginId: string;
-  password: string;
 }
 
 export const DEMO_TZ = 'Asia/Seoul';
@@ -82,7 +84,8 @@ const MEMOS: [string, string[]][] = [
 
 /** 체험 계정을 만들거나(없으면) 처음 상태로 되돌린다 */
 export async function resetDemo(db: Db, demo: DemoConfig, now = new Date()) {
-  const passwordHash = await hashPassword(demo.password);
+  // 비밀번호로는 들어올 수 없게 아무도 모르는 값으로 (들어오는 길은 '데모 체험해보기' 버튼뿐)
+  const passwordHash = await hashPassword(randomBytes(32).toString('base64url'));
   await db.transaction(async (tx) => {
     let [u] = await tx.select().from(users).where(eq(users.loginId, demo.loginId));
     if (!u) {
@@ -117,6 +120,7 @@ export async function resetDemo(db: Db, demo: DemoConfig, now = new Date()) {
       await tx.delete(t).where(eq(t.userId, userId));
     }
     await tx.delete(medications).where(eq(medications.userId, userId));
+    await tx.delete(sessions).where(and(eq(sessions.userId, userId), lt(sessions.expiresAt, now)));
     await tx.delete(settings).where(eq(settings.userId, userId));
     await tx.insert(settings).values({ userId });
 

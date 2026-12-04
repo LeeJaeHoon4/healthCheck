@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
 import { api, ApiError } from '../lib/api';
-import { useLogin, useMe } from '../lib/auth';
+import { useDemoLogin, useLogin, useMe } from '../lib/auth';
 import styles from './LoginPage.module.css';
 
 /** SCR-08 로그인 */
@@ -15,9 +15,10 @@ export function LoginPage() {
   const location = useLocation();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const demoLogin = useDemoLogin();
   const demo = useQuery({
     queryKey: ['demo'],
-    queryFn: () => api<{ enabled: boolean; loginId?: string; password?: string }>('/api/demo'),
+    queryFn: () => api<{ enabled: boolean }>('/api/demo'),
     staleTime: Infinity,
     retry: false,
   });
@@ -33,12 +34,9 @@ export function LoginPage() {
     );
   };
 
+  const failed = login.error ?? demoLogin.error;
   const error =
-    login.error instanceof ApiError
-      ? login.error.message
-      : login.error
-        ? '잠시 후 다시 시도해 주세요'
-        : null;
+    failed instanceof ApiError ? failed.message : failed ? '잠시 후 다시 시도해 주세요' : null;
 
   return (
     <main className={styles.page}>
@@ -86,15 +84,14 @@ export function LoginPage() {
               type="button"
               variant="secondary"
               className={styles.demo}
-              disabled={login.isPending}
+              disabled={demoLogin.isPending}
               onClick={() =>
-                login.mutate(
-                  { loginId: demo.data.loginId!, password: demo.data.password! },
-                  { onSuccess: () => navigate('/', { replace: true }) },
-                )
+                demoLogin.mutate(undefined, {
+                  onSuccess: () => navigate('/', { replace: true }),
+                })
               }
             >
-              체험 계정으로 둘러보기
+              {demoLogin.isPending ? '들어가는 중…' : '데모 체험해보기'}
             </Button>
           )}
         </div>

@@ -122,7 +122,10 @@ describe.skipIf(!url)('인증 API', () => {
       });
     await hit();
     await hit();
-    expect((await hit()).statusCode).toBe(429);
+    const res = await hit();
+    expect(res.statusCode).toBe(429);
+    expect(res.json().code).toBe('RATE_LIMIT');
+    expect(res.json().message).toMatch(/초 뒤에 다시 시도해 주세요/);
     await limited.close();
   });
 

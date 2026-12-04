@@ -40,7 +40,15 @@ export async function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}) {
   const cookieOpts = { secure: deps.cookieSecure };
 
   await app.register(cookie);
-  await app.register(rateLimit, { global: false });
+  await app.register(rateLimit, {
+    global: false,
+    // 화면에 그대로 보여 줄 수 있게 한국어 메시지와 code를 준다
+    errorResponseBuilder: (_req, ctx) => ({
+      statusCode: 429,
+      code: 'RATE_LIMIT',
+      message: `요청이 너무 많아요. ${Math.max(1, Math.ceil(ctx.ttl / 1000))}초 뒤에 다시 시도해 주세요`,
+    }),
+  });
   registerAuth(app, deps.db, cookieOpts);
 
   // 외부 가동 감시(UptimeRobot 등)와 배포 확인용. 503이면 문제

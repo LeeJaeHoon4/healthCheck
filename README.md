@@ -5,14 +5,14 @@ React PWA + Node.js(Fastify) API + PostgreSQL을 오라클 클라우드 무료 �
 
 ## 문서
 
-| 문서                                                                  | 내용                                                |
-| --------------------------------------------------------------------- | --------------------------------------------------- |
-| [상세 기능 정의서](https://claude.ai/artifact/A91EVB2crse3L1zNKH6Tkf) | 화면별 필드·동작·검증, 알림 규칙, 데이터 모델       |
-| [화면정의서](https://claude.ai/artifact/JHZH9AnLKGSpPhh2iZTfnL)       | 화면 16개의 요소 번호와 설명                        |
-| [운영(배포·백업·복구·감시)](deploy/README.md)                         | 서버 설정, 백업 암호, 서버 밖 백업, 복구, 주간 점검 |
-| [개발·인프라 계획](https://claude.ai/artifact/1JK9J4116t7kn1omBgMiop) | 기술 선택, 시스템 구성, 개발 단계(M0~M8), 배포·백업 |
-| [DB 구조·ERD](docs/db.md)                                             | 테이블 11개, 관계, 제약, enum, 스키마 바꾸는 법     |
-| [Figma](https://www.figma.com/design/vkeIOVcTqHyMXExxzcuxmx/Untitled?node-id=0-1&p=f&t=4hpBaWLXzk0AW1ZO-0)| 'MVP 화면 v2'와 '신규 화면' 프레임                  |
+| 문서                                                                                                       | 내용                                                |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [상세 기능 정의서](https://claude.ai/artifact/A91EVB2crse3L1zNKH6Tkf)                                      | 화면별 필드·동작·검증, 알림 규칙, 데이터 모델       |
+| [화면정의서](https://claude.ai/artifact/JHZH9AnLKGSpPhh2iZTfnL)                                            | 화면 16개의 요소 번호와 설명                        |
+| [운영(배포·백업·복구·감시)](deploy/README.md)                                                              | 서버 설정, 백업 암호, 서버 밖 백업, 복구, 주간 점검 |
+| [개발·인프라 계획](https://claude.ai/artifact/1JK9J4116t7kn1omBgMiop)                                      | 기술 선택, 시스템 구성, 개발 단계(M0~M8), 배포·백업 |
+| [DB 구조·ERD](docs/db.md)                                                                                  | 테이블 11개, 관계, 제약, enum, 스키마 바꾸는 법     |
+| [Figma](https://www.figma.com/design/vkeIOVcTqHyMXExxzcuxmx/Untitled?node-id=0-1&p=f&t=4hpBaWLXzk0AW1ZO-0) | 'MVP 화면 v2'와 '신규 화면' 프레임                  |
 
 ## 구조
 

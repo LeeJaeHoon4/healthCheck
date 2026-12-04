@@ -65,12 +65,85 @@ docker compose up -d api
 - 키가 없으면 앱은 그대로 돌고 알림만 오지 않는다(`docker compose logs api`에 경고).
 - 확인: 앱 설정 → 알림 → '알림 시험 보내기'.
 
+## 운영 준비 (M7, 한 번만)
+
+### 1. 보안 기본 설정과 백업 타이머
+
+```bash
+cd ~/app
+sudo ./harden.sh
+```
+
+SSH 비밀번호·root 로그인 끄기, fail2ban, 자동 보안 업데이트, 로그 크기 제한, rclone 설치, **매일 03:10 백업 타이머**를 한 번에 한다.
+끝나면 **지금 창을 닫지 말고 새 터미널로 SSH 접속이 되는지 먼저 확인**한다.
+
+### 2. 백업 암호
+
+백업 파일은 암호화해서 저장한다. 암호를 `.env`에 넣고, **같은 암호를 비밀번호 관리자 등 서버 밖에도 보관**한다(서버가 사라지면 이 암호 없이는 백업을 풀 수 없다).
+
+```bash
+cd ~/app
+echo "BACKUP_PASSPHRASE=$(openssl rand -base64 24)" >> .env
+grep BACKUP_PASSPHRASE .env      # 이 값을 서버 밖에 적어 둔다
+./backup.sh                      # 한 번 바로 실행해 확인
+./restore.sh check               # 복구 리허설: 임시 DB에 풀어 보고 지운다(운영 DB는 그대로)
+```
+
+- 백업은 `~/app/backups/`에 14일치(`hc-<시각>.dump.enc`, `env-<시각>.enc`).
+- 타이머 확인: `systemctl list-timers hc-backup.timer`, 결과: `journalctl -u hc-backup -n 20`.
+
+### 3. 서버 밖 백업 (OCI Object Storage, 권장)
+
+서버가 회수·고장 나도 기록이 남도록 매일 백업을 오브젝트 스토리지에도 올린다(Always Free 20 GB 안).
+
+1. OCI 콘솔 → **Storage → Buckets → Create Bucket**: 이름 `healthcheck-backup`, 기본값(Private).
+2. 콘솔 오른쪽 위 프로필 → **My profile → Customer secret keys → Generate secret key**. 나오는 Secret(한 번만 보임)과 Access key를 적어 둔다.
+3. 네임스페이스 확인: **Buckets 화면의 Namespace** 값.
+4. 서버에서 rclone 설정 (값은 직접 넣는다):
+
+```bash
+rclone config create oci s3 provider=Other \
+  access_key_id=<Access key> secret_access_key=<Secret> \
+  endpoint=https://<Namespace>.compat.objectstorage.ap-tokyo-1.oraclecloud.com \
+  region=ap-tokyo-1 acl=private
+echo "BACKUP_REMOTE=oci:healthcheck-backup" >> ~/app/.env
+cd ~/app && ./backup.sh && rclone ls oci:healthcheck-backup
+```
+
+서버 밖 백업은 30일치 남긴다(`BACKUP_REMOTE_KEEP_DAYS`).
+
+### 4. 가동 감시 (UptimeRobot 무료)
+
+1. uptimerobot.com 가입 → **New monitor** → Type **HTTP(s) - Keyword**.
+2. URL `https://ljh-health.duckdns.org/healthz`, Keyword `"status":"ok"`(있어야 정상), 간격 5분.
+3. 알림 받을 메일을 넣는다.
+
+`/healthz`는 DB가 끊기거나 **알림 스케줄러가 5분 넘게 멈추면 503**을 준다(`{"status","db","notifier"}`).
+
+## 복구
+
+| 상황                     | 할 일                                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 잘못 지운 기록을 되살림  | `./restore.sh apply backups/hc-<시각>.dump.enc` (그 시점 이후 기록은 사라짐. 실행 전 자동으로 지금 상태를 백업)                                                   |
+| 서버가 사라짐(새 서버로) | 새 서버 준비 → `rclone copy oci:healthcheck-backup ./restore-files` → `./restore.sh decrypt-env <env 파일>`로 .env 복원 → 배포 → `./restore.sh apply <dump 파일>` |
+| 분기마다 리허설          | `./restore.sh check` 결과의 행 수가 앱 화면과 맞는지 본다                                                                                                         |
+
+## 정기 점검 (주 1회, 5분)
+
+- [ ] `journalctl -u hc-backup -n 5`에 '백업 완료'가 매일 있는지
+- [ ] `docker compose logs --since 168h api | grep -E "푸시 발송 실패|ERROR"`
+- [ ] `free -h`, `df -h /` (디스크 80% 아래)
+- [ ] OCI 콘솔 → Instance → Metrics: CPU·네트워크가 7일 내내 매우 낮으면 유휴 회수 대상이 될 수 있다. 회수돼도 서버 밖 백업으로 새 서버에 복구한다
+
 ## 자주 쓰는 명령 (서버 ~/app)
 
-| 명령                          | 하는 일                                       |
-| ----------------------------- | --------------------------------------------- |
-| `docker compose ps`           | 컨테이너 상태                                 |
-| `docker compose logs -f api`  | API 로그                                      |
-| `docker compose logs web`     | Caddy 로그(인증서 발급 확인)                  |
-| `./deploy.sh <이전 커밋 SHA>` | 이전 버전으로 되돌리기(이미지가 남아 있을 때) |
-| `free -h`                     | 메모리·스왑 확인                              |
+| 명령                               | 하는 일                                       |
+| ---------------------------------- | --------------------------------------------- |
+| `docker compose ps`                | 컨테이너 상태                                 |
+| `docker compose logs -f api`       | API 로그                                      |
+| `docker compose logs web`          | Caddy 로그(인증서 발급 확인)                  |
+| `./deploy.sh <이전 커밋 SHA>`      | 이전 버전으로 되돌리기(이미지가 남아 있을 때) |
+| `free -h`                          | 메모리·스왑 확인                              |
+| `./backup.sh`                      | 지금 바로 백업                                |
+| `./restore.sh check`               | 가장 최근 백업으로 복구 리허설                |
+| `sudo fail2ban-client status sshd` | 차단된 IP                                     |

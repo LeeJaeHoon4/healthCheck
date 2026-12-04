@@ -1,7 +1,7 @@
 import { buildApp } from './app';
 import { createDb } from './db/client';
 import { loadEnv } from './env';
-import { startNotifier } from './jobs/notifier';
+import { notifierHeartbeat, startNotifier } from './jobs/notifier';
 import { webPushSender } from './modules/push/service';
 
 const env = loadEnv();
@@ -23,6 +23,10 @@ const app = await buildApp(
     ping,
     cookieSecure: env.NODE_ENV === 'production',
     push: { publicKey: vapid?.publicKey ?? null, send },
+    notifier: () => ({
+      enabled: !!send && env.NOTIFIER === 'on',
+      lastRunAt: notifierHeartbeat.lastRunAt,
+    }),
   },
   {
     logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' },

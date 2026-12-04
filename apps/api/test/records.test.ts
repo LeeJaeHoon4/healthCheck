@@ -388,4 +388,47 @@ describe.skipIf(!url)('기록 API', () => {
     expect((await call(me, 'GET', `/api/memos?${range()}`)).json().memos).toHaveLength(1);
     expect((await call(other, 'GET', `/api/memos/${id}`)).statusCode).toBe(404);
   });
+
+  // ---------- 홈·목록 ----------
+  it('/api/today는 기본 항목 상태와 N / 8을 준다', async () => {
+    await call(me, 'POST', '/api/glucose', {
+      value: 95,
+      slot: 'FASTING',
+      measuredAt: minutesAgo(1).toISOString(),
+    });
+    await call(me, 'POST', '/api/meals', {
+      type: 'DINNER',
+      eatenAt: minutesAgo(1).toISOString(),
+      skipped: true,
+    });
+    const res = await call(me, 'GET', '/api/today');
+    expect(res.statusCode).toBe(200);
+    const plan = res.json().plan;
+    expect(plan.total).toBe(6); // 저녁 안 먹음
+    expect(plan.done).toBe(1);
+    expect(plan.items.find((i: { key: string }) => i.key === 'FASTING').status).toBe('DONE');
+    expect(res.json().readings).toHaveLength(1);
+    // 다른 사용자에게는 보이지 않는다
+    const theirs = await call(other, 'GET', '/api/today');
+    expect(theirs.json().plan.done).toBe(0);
+  });
+
+  it('/api/records는 종류로 거르고, 이전 기록이 있는지 알려 준다', async () => {
+    await call(me, 'POST', '/api/memos', {
+      content: '사흘 전',
+      writtenAt: minutesAgo(3 * 24 * 60).toISOString(),
+    });
+    await call(me, 'POST', '/api/glucose', {
+      value: 100,
+      slot: 'OTHER',
+      measuredAt: minutesAgo(1).toISOString(),
+    });
+    const t = today();
+    const res = await call(me, 'GET', `/api/records?from=${t}&to=${t}&type=glucose`);
+    expect(res.json().readings).toHaveLength(1);
+    expect(res.json().memos).toHaveLength(0);
+    expect(res.json().hasMore).toBe(false); // 혈당은 오늘 것뿐
+    const all = await call(me, 'GET', `/api/records?from=${t}&to=${t}&type=all`);
+    expect(all.json().hasMore).toBe(true); // 사흘 전 메모
+  });
 });

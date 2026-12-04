@@ -1,0 +1,93 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: rgb(17 20 28 / 50%);
+  animation: fade 160ms ease-out;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 340px;
+  padding: 28px var(--space-5) var(--space-5);
+  border-radius: 20px;
+  background: var(--color-card);
+  text-align: center;
+}
+
+.icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.title {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.desc {
+  margin: 8px 0 0;
+  color: var(--color-sub);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.steps {
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 14px 14px 14px 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: left;
+}
+
+.share {
+  vertical-align: -3px;
+  color: var(--color-primary);
+}
+
+.note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-5);
+}
+
+.later {
+  flex: 0 0 96px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-bg);
+  color: var(--color-sub);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

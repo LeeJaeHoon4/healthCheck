@@ -56,14 +56,18 @@ export function RecordsPage() {
     [sd],
   );
 
-  /** 날짜별로 묶어 최신순 */
+  /** 날짜는 최신 날부터, 하루 안에서는 시간 순(아침 → 저녁, 홈과 같은 순서) */
   const days = useMemo(() => {
     const rows = (query.data?.pages ?? []).flatMap((p) => toRows(p, targets));
     const byDate = new Map<string, typeof rows>();
     for (const r of rows) byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
     return [...byDate.entries()]
       .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([date, list]) => ({ date, list: list.sort((a, b) => b.at.localeCompare(a.at)) }));
+      .map(([date, list]) => ({
+        date,
+        // 자정 넘긴 저녁 식후(전날 기록)도 실제 시각 순이라 그날 맨 뒤에 온다
+        list: list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
+      }));
   }, [query.data, targets]);
 
   // 목록 끝이 보이면 7일씩 더 불러온다
